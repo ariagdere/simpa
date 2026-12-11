@@ -36,6 +36,9 @@ if (!product) {
 const enExists = await db.prepare('SELECT 1 FROM products WHERE prod_code = ? AND title_en IS NOT NULL').bind(code).first();
 const enSwitchOverride = enExists ? `/en/products/${code}` : '/en/category/';
 
+// Superpress markalı ürünlerde (SP- serisi) Katalog düğmesi Superpress kataloğunu açar
+const isSuperpress = product.brand === 'Superpress';
+
 const [specsRaw, description, specialNote, drawingUrl, images, certificates, compatible, related, keyDocs, companyInfo] = await Promise.all([
   getProductSpecs(db, product.id, lang),
   getProductDescription(db, product.id, lang),
@@ -45,14 +48,15 @@ const [specsRaw, description, specialNote, drawingUrl, images, certificates, com
   getCertificates(db, product.id),
   getCompatibleProducts(db, product.id, lang),
   getRelatedProducts(db, product.category_id, product.id, lang),
-  getKeyDocuments(db, 'Simpa', lang),
+  getKeyDocuments(db, isSuperpress ? 'Superpress' : 'Simpa', lang),
   getCompanyInfo(db, 'Simpa'),
 ]);
 const WHATSAPP_URL = `https://api.whatsapp.com/send/?phone=${companyInfo.whatsapp_telefon || '905544972085'}&text&app_absent=0`;
 // Katalog butonu: sayfa numarası tanımlıysa PDF'in ilgili sayfasına atlasın.
-// Bu site her zaman Simpa kataloğuna (TR) bağlanır — ürünün kendi markasından bağımsız,
-// çünkü Superpress markalı ürünler de Simpa kataloğunda (SP- serisi) yer alıyor.
-const catalogPage = product.catalog_page_tr;
+// Superpress ürünleri Superpress kataloğunun (tek, iki dilli PDF) kendi sayfasını açar;
+// diğer ürünler Simpa kataloğunu. Yeni SP ürünleri Simpa kataloğunda olmadığı için
+// eskiden Simpa kataloğunun ilk sayfasına düşüyordu.
+const catalogPage = isSuperpress ? product.catalog_page_superpress : product.catalog_page_tr;
 const catalogHref = keyDocs.catalogUrl ? `/katalog-goruntule?url=${encodeURIComponent(keyDocs.catalogUrl)}${catalogPage ? `&page=${catalogPage}` : ''}` : null;
 
 // Sıkma formu (hexagon.jpeg) görselleri için özel başlık — bkz. sohbet açıklaması
