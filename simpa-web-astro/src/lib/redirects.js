@@ -125,6 +125,7 @@ export const REDIRECTS = {
   '/bpk-d-bimetal-pin-konnektoru-al-cu': tr('BPK-D'),
   '/bem-d-bimetal-ek-muflari-al-cu-2': tr('BEM-D'),
   '/1tbe-monofaze-erkek-izoleli-baralar': tr('1TBE'),
+  '/1-tbe': tr('1TBE'), // Google'ın bildiği eski kısa adres
   '/2tbe-iki-fazli-erkek-izoleli-baralar': tr('2TBE'),
   '/3tbe-trifaze-erkek-izoleli-baralar': tr('3TBE'),
   '/4tbe-uc-faz-notr-erkek-izoleli-baralar': tr('4TBE'),
